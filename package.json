@@ -1,0 +1,33 @@
+{
+  "name": "n8n-nodes-greentick",
+  "version": "1.0.0",
+  "description": "Send WhatsApp messages and receive GreenTick events in n8n.",
+  "keywords": [
+    "n8n-community-node-package",
+    "greentick",
+    "whatsapp"
+  ],
+  "license": "MIT",
+  "homepage": "https://greentick.ai",
+  "author": "GreenTick",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/GreenTickApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/GreenTick/GreenTick.node.js",
+      "dist/nodes/GreenTick/GreenTickTrigger.node.js"
+    ]
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}
