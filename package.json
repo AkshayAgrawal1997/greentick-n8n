@@ -25,7 +25,8 @@
     "email": "hello@greentick.ai"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "lint": "eslint package.json"
   },
   "files": [
     "dist"
@@ -42,5 +43,8 @@
   },
   "peerDependencies": {
     "n8n-workflow": "*"
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "^1.4.1"
   }
 }

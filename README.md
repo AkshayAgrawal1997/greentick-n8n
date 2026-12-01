@@ -110,9 +110,19 @@ Email [hello@greentick.ai](mailto:hello@greentick.ai) or [open an issue](https:/
 ```bash
 npm install
 npm test
+npm run lint
 ```
 
 To load the package into a local n8n, link it into `~/.n8n/custom`, or set `N8N_CUSTOM_EXTENSIONS` to this directory, then restart n8n.
+
+## Releasing
+
+Releases are published to npm with provenance by GitHub Actions (`.github/workflows/publish.yml`) when a version tag is pushed:
+
+```bash
+npm version patch
+git push --follow-tags
+```
 
 ## License
 

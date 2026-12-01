@@ -1,0 +1,72 @@
+# Publishes n8n-nodes-greentick to npm with a provenance statement on every version tag push.
+#
+# n8n requires community nodes submitted for verification (from May 1 2026) to be
+# published from GitHub Actions with npm provenance. This workflow does that.
+#
+# This package is plain JavaScript in dist/ (no TypeScript build), so it runs the
+# tests and `npm publish --provenance` directly instead of n8n's `npm run release`.
+#
+# One-time setup (OIDC Trusted Publishing, no secrets):
+#   npmjs.com → n8n-nodes-greentick → Settings → Publish access → Trusted Publishers
+#   → Add publisher → GitHub Actions:
+#       Repository owner: AkshayAgrawal1997
+#       Repository name:  greentick-n8n
+#       Workflow name:    publish.yml
+#       Environment:      (blank)
+#
+# Release:
+#   npm version patch     # or minor / major: bumps package.json, commits, tags
+#   git push --follow-tags
+
+name: Publish
+
+on:
+  push:
+    tags:
+      - '*.*.*'
+      - 'v*.*.*'
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+
+    permissions:
+      # Required to mint the OIDC token for trusted publishing and provenance.
+      id-token: write
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+          registry-url: 'https://registry.npmjs.org'
+          cache: 'npm'
+
+      # Trusted publishing needs npm 11.5.1 or later.
+      - name: Update npm
+        run: npm install -g npm@latest
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check tag matches package version
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          VERSION="$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "$VERSION" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package.json version $VERSION"
+            exit 1
+          fi
+
+      - name: Test
+        run: npm test
+
+      - name: Lint package.json with n8n rules
+        run: npx eslint package.json
+
+      - name: Publish
+        run: npm publish --provenance --access public
