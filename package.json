@@ -1,16 +1,29 @@
 {
   "name": "n8n-nodes-greentick",
   "version": "1.0.0",
-  "description": "Send WhatsApp messages and receive GreenTick events in n8n.",
+  "description": "Send WhatsApp messages, manage GreenTick contacts, labels, and attributes, and receive WhatsApp events in n8n.",
   "keywords": [
     "n8n-community-node-package",
     "greentick",
-    "whatsapp"
+    "whatsapp",
+    "whatsapp-business",
+    "n8n"
   ],
   "license": "MIT",
-  "homepage": "https://greentick.ai",
-  "author": "GreenTick",
-  "main": "index.js",
+  "homepage": "https://docs.greentick.ai/developers/overview",
+  "author": {
+    "name": "GreenTick",
+    "email": "hello@greentick.ai",
+    "url": "https://greentick.ai"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AkshayAgrawal1997/greentick-n8n.git"
+  },
+  "bugs": {
+    "url": "https://github.com/AkshayAgrawal1997/greentick-n8n/issues",
+    "email": "hello@greentick.ai"
+  },
   "scripts": {
     "test": "node --test"
   },

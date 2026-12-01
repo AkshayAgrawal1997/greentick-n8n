@@ -2,7 +2,7 @@ class GreenTickApi {
   constructor() {
     this.name = "greenTickApi";
     this.displayName = "GreenTick API";
-    this.documentationUrl = "https://dashboard.greentick.ai/apps/developer";
+    this.documentationUrl = "https://docs.greentick.ai/developers/authentication";
     this.properties = [
       {
         displayName: "API Key",
@@ -18,24 +18,19 @@ class GreenTickApi {
         displayName: "API Base URL",
         name: "baseUrl",
         type: "string",
-        default: "https://backend.greentick.ai",
+        default: "https://api.greentick.ai",
         required: true,
         description: "Leave the default for production. Do not include /v1.",
       },
     ];
-    this.authenticate = {
-      type: "generic",
-      properties: {
-        headers: {
-          Authorization: '=Bearer {{$credentials.apiKey}}',
-        },
-      },
-    };
     this.test = {
       request: {
         baseURL: "={{$credentials.baseUrl.replace(/\\/$/, '')}}",
         url: "/v1/api-key",
         method: "GET",
+        headers: {
+          Authorization: "=Bearer {{$credentials.apiKey}}",
+        },
       },
     };
   }
