@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-greentick",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Send WhatsApp messages, manage GreenTick contacts, labels, and attributes, and receive WhatsApp events in n8n.",
   "keywords": [
     "n8n-community-node-package",
