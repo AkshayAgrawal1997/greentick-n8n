@@ -5,8 +5,29 @@ const {
   eventMatches,
   buildTemplateBody,
   contactFields,
-} = require("../dist/lib/payload");
-const { operationRequest, resultItems, listAllContacts } = require("../dist/nodes/GreenTick/api");
+} = require("../dist/nodes/GreenTick/shared/payload");
+const {
+  greentickRequest,
+  operationRequest,
+  presentContact,
+  listAllContacts,
+} = require("../dist/nodes/GreenTick/shared/api");
+const { GreenTickTrigger } = require("../dist/nodes/GreenTick/GreenTickTrigger.node");
+
+const node = { name: "GreenTick", type: "greenTick", typeVersion: 1, parameters: {} };
+
+function contextWith(respond) {
+  return {
+    getCredentials: async () => ({ apiKey: "gt_live_test" }),
+    getNode: () => node,
+    helpers: {
+      httpRequestWithAuthentication: async (credential, options) => {
+        assert.equal(credential, "greenTickApi");
+        return respond(options);
+      },
+    },
+  };
+}
 
 test("flattens a GreenTick webhook for n8n", () => {
   const row = flattenEvent({
@@ -133,12 +154,9 @@ test("keeps blank contact fields off an update", () => {
 
 test("maps listed contact results", () => {
   assert.throws(() => operationRequest("findContact", { search: "9198" }), /Unknown/);
-  const rows = resultItems("listContacts", {
-    data: [{ id: "c1", phoneNumber: "9198", labels: ["lab_1"] }],
-  });
-  assert.equal(rows[0].phoneNumber, "9198");
-  assert.equal(rows[0].id, undefined);
-  assert.equal(rows[0].labels, undefined);
+  const names = { labels: new Map([["lab_1", "Lead"]]), attributes: new Map() };
+  const row = presentContact({ id: "c1", phoneNumber: "9198", labels: ["lab_1", "lab_2"] }, names);
+  assert.deepEqual(row, { phoneNumber: "9198", labels: ["Lead"] });
 });
 
 test("plans label, attribute, and list requests", () => {
@@ -165,27 +183,54 @@ test("plans label, attribute, and list requests", () => {
 test("list all contacts walks every page until total is reached", async () => {
   const contacts = Array.from({ length: 2345 }, (_, i) => ({ id: String(i) }));
   const calls = [];
-  const context = {
-    getCredentials: async () => ({ apiKey: "gt_live_test" }),
-    helpers: {
-      httpRequest: async ({ qs }) => {
-        calls.push(qs);
-        const start = qs.page * qs.limit;
-        return {
-          statusCode: 200,
-          body: {
-            success: true,
-            data: contacts.slice(start, start + qs.limit),
-            total: contacts.length,
-          },
-        };
+  const context = contextWith(({ qs }) => {
+    calls.push(qs);
+    const start = qs.page * qs.limit;
+    return {
+      statusCode: 200,
+      body: {
+        success: true,
+        data: contacts.slice(start, start + qs.limit),
+        total: contacts.length,
       },
-    },
-  };
+    };
+  });
   const result = await listAllContacts(context, { labelId: "vvip" });
   assert.equal(result.data.length, 2345);
   assert.deepEqual(
     calls.map((qs) => [qs.page, qs.limit, qs.labelIds]),
     [[0, 1000, "vvip"], [1, 1000, "vvip"], [2, 1000, "vvip"]],
   );
+});
+
+test("shows GreenTick's own error message", async () => {
+  const rejected = contextWith(() => ({
+    statusCode: 400,
+    body: { success: false, message: "Phone number is invalid" },
+  }));
+  await assert.rejects(greentickRequest(rejected, "GET", "/labels"), {
+    name: "NodeApiError",
+    message: "Phone number is invalid",
+  });
+
+  const timedOut = contextWith(() => {
+    throw Object.assign(new Error("timeout of 30000ms exceeded"), { code: "ECONNABORTED" });
+  });
+  await assert.rejects(greentickRequest(timedOut, "GET", "/labels"), {
+    message: "GreenTick did not respond within 30 seconds (GET /labels).",
+  });
+});
+
+test("the trigger starts a workflow only for matching events", async () => {
+  const run = (events) =>
+    new GreenTickTrigger().webhook.call({
+      getBodyData: () => ({
+        type: "message.received",
+        data: { type: "text", content: { payload: { body: "Hello" } } },
+      }),
+      getNodeParameter: (name, fallback) => (name === "events" ? events : fallback),
+      helpers: { returnJsonArray: (item) => [{ json: item }] },
+    });
+  assert.deepEqual(await run(["message.read"]), {});
+  assert.equal((await run(["message.received"])).workflowData[0][0].json.text, "Hello");
 });

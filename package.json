@@ -25,14 +25,18 @@
     "email": "hello@greentick.ai"
   },
   "scripts": {
-    "test": "node --test",
-    "lint": "eslint package.json"
+    "build": "n8n-node build",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
+    "test": "npm run build && node --test"
   },
   "files": [
     "dist"
   ],
   "n8n": {
     "n8nNodesApiVersion": 1,
+    "strict": true,
     "credentials": [
       "dist/credentials/GreenTickApi.credentials.js"
     ],
@@ -45,6 +49,9 @@
     "n8n-workflow": "*"
   },
   "devDependencies": {
-    "@n8n/node-cli": "^1.4.1"
+    "@n8n/node-cli": "^1.4.1",
+    "eslint": "^9.32.0",
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.2"
   }
 }

@@ -43,11 +43,11 @@ More detail: [GreenTick API authentication](https://docs.greentick.ai/developers
 
 **Send a template** sends one approved WhatsApp template. It loads your WhatsApp numbers and the approved templates that use named variables. After you pick a template, open **Template Fields** and choose **Add all fields** to list that template's `{{variables}}`. A header URL, button link, or copy code appears only when the template needs it. A template with no variables has no fields.
 
-**Create a contact** adds a contact with an optional label and attribute. Choose **No label** or **No attribute** to add none.
+**Create a contact** adds a contact with an optional label and attribute. Choose **No Label** or **No Attribute** to add none.
 
 **Update a contact** asks for the phone number with country code, finds that contact, and sends only the fields you fill in. Blank name and notes stay unchanged. Labels and attributes can be left as they are, removed, or replaced with one choice.
 
-**List contacts** returns every contact by default (**Return All**). It fetches 1000 per request until it reaches the total. Turn **Return All** off to get one page of up to 2000 contacts; page `0` is the first page. The label filter is optional; choose **All contacts** to clear it.
+**List contacts** returns every contact by default (**Return All**). It fetches 1000 per request until it reaches the total. Turn **Return All** off to get one page: **Limit** is 50 by default and can be up to 2000. Page `0` is the first page. The label filter is optional; choose **All Contacts** to clear it.
 
 Results show names, phone numbers, labels, attributes, and a success status. Internal ids are left out.
 
@@ -64,7 +64,7 @@ Events:
 - Message failed (`message.failed`)
 - Catalog order received (`order.received`)
 
-Select one or more events. **Message types** and **WhatsApp number** are optional filters. Events that don't match are acknowledged and don't start the workflow.
+Select one or more events. **Message Types** and **WhatsApp Number** are optional filters. Events that don't match are acknowledged and don't start the workflow.
 
 Each item includes the event, message type, customer phone, text, live chat link, order items, button or list reply, and status. Image, video, and document events put a live chat link in `text`, because the file itself isn't in the webhook.
 
@@ -74,7 +74,7 @@ More detail: [GreenTick webhooks](https://docs.greentick.ai/developers/webhooks)
 
 **Log incoming WhatsApp messages to Google Sheets**
 
-1. **GreenTick Trigger**: event **New message received**.
+1. **GreenTick Trigger**: event **New Message Received**.
 2. **Google Sheets → Append row**: map `customerPhone`, `text`, and `liveChatUrl`.
 
 **Welcome new leads on WhatsApp**
@@ -107,13 +107,16 @@ Email [hello@greentick.ai](mailto:hello@greentick.ai) or [open an issue](https:/
 
 ## Development
 
+The source is TypeScript in `credentials/` and `nodes/`. The build goes to `dist/`, which isn't committed.
+
 ```bash
 npm install
-npm test
 npm run lint
+npm test        # builds, then runs the tests
+npm run dev     # starts a local n8n with these nodes loaded
 ```
 
-To load the package into a local n8n, link it into `~/.n8n/custom`, or set `N8N_CUSTOM_EXTENSIONS` to this directory, then restart n8n.
+To load the package into your own n8n instead, run `npm run build` and link it into `~/.n8n/custom`, or set `N8N_CUSTOM_EXTENSIONS` to this directory, then restart n8n.
 
 ## Releasing
 

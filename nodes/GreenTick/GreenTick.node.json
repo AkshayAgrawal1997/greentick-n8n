@@ -1,0 +1,18 @@
+{
+	"node": "n8n-nodes-greentick.greenTick",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Communication", "Marketing & Content"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://docs.greentick.ai/developers/authentication"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://github.com/AkshayAgrawal1997/greentick-n8n?tab=readme-ov-file"
+			}
+		]
+	}
+}
