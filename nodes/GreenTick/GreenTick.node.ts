@@ -47,8 +47,17 @@ export class GreenTick implements INodeType {
 			{
 				displayName: 'Operation',
 				name: 'operation',
-				type: 'hidden',
+				type: 'options',
+				noDataExpression: true,
 				displayOptions: { show: { resource: ['message'] } },
+				options: [
+					{
+						name: 'Send Template',
+						value: 'sendTemplate',
+						description: 'Send an approved WhatsApp template',
+						action: 'Send a template message',
+					},
+				],
 				default: 'sendTemplate',
 			},
 			{
