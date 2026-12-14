@@ -160,26 +160,32 @@ export function operationRequest(operation: string, input: IDataObject): GreenTi
 	}
 }
 
-/** GET /v1/contacts caps a page at 2000 and reports `total`, so walk the pages until done. */
+/**
+ * GET /v1/contacts caps a page at 2000 and reports `total`, so walk the pages until done,
+ * or until `max` contacts have been collected.
+ */
 export async function listAllContacts(
 	context: GreenTickContext,
 	input: IDataObject,
+	max = Infinity,
 ): Promise<GreenTickResponse> {
 	const all: IDataObject[] = [];
+	const pageSize = Math.min(PAGE_SIZE, max);
 	for (let page = 0; page < MAX_PAGES; page += 1) {
 		const { method, path, qs } = operationRequest('listContacts', {
 			...input,
 			page,
-			limit: PAGE_SIZE,
+			limit: pageSize,
 		});
 		const response = await greentickRequest(context, method, path, { qs });
 		const rows = listOf(response);
 		for (const row of rows) all.push(row);
 		const total = Number(response?.total);
-		if (rows.length < PAGE_SIZE) break;
+		if (all.length >= max || rows.length < pageSize) break;
 		if (Number.isFinite(total) && all.length >= total) break;
 	}
-	return { success: true, data: all, total: all.length };
+	const data = all.slice(0, max);
+	return { success: true, data, total: data.length };
 }
 
 async function updateContact(
@@ -207,7 +213,10 @@ async function runOperation(
 	input: IDataObject,
 ): Promise<GreenTickResponse> {
 	if (operation === 'updateContact') return await updateContact(context, input);
-	if (operation === 'listContacts' && input.returnAll) return await listAllContacts(context, input);
+	if (operation === 'listContacts') {
+		const max = input.returnAll ? Infinity : Math.max(1, Number(input.limit) || 50);
+		return await listAllContacts(context, input, max);
+	}
 	const { method, path, body, qs } = operationRequest(operation, input);
 	return await greentickRequest(context, method, path, { body, qs });
 }

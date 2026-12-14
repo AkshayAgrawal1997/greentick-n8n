@@ -13,14 +13,14 @@ import {
 
 import { greentickRequest, listOf, runAndPresent } from './shared/api';
 import { idNameOptions, phoneLabel, templateFieldList, templateHint } from './shared/options';
-import { readParams } from './shared/params';
+import { readParams, REMOVE_ALL } from './shared/params';
 import { splitTemplateId } from './shared/payload';
 
 export class GreenTick implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'GreenTick',
 		name: 'greenTick',
-		icon: 'file:../../icons/greentick.svg',
+		icon: { light: 'file:../../icons/greentick.svg', dark: 'file:../../icons/greentick.dark.svg' },
 		group: ['output'],
 		version: 1,
 		subtitle:
@@ -150,7 +150,8 @@ export class GreenTick implements INodeType {
 				name: 'templateFields',
 				type: 'resourceMapper',
 				default: { mappingMode: 'defineBelow', value: null },
-				displayOptions: { show: { resource: ['message'] } },
+				required: true,
+				displayOptions: { show: { resource: ['message'] }, hide: { templateId: [''] } },
 				typeOptions: {
 					loadOptionsDependsOn: ['templateId'],
 					resourceMapper: {
@@ -173,166 +174,107 @@ export class GreenTick implements INodeType {
 				description: 'Digits including the country code. Example: 919876543210.',
 			},
 			{
-				displayName: 'First Name',
-				name: 'firstName',
-				type: 'string',
-				default: '',
-				displayOptions: {
-					show: { resource: ['contact'], operation: ['createContact', 'updateContact'] },
-				},
-				description: 'On update, leave blank to keep the current first name',
-			},
-			{
-				displayName: 'Last Name',
-				name: 'lastName',
-				type: 'string',
-				default: '',
-				displayOptions: {
-					show: { resource: ['contact'], operation: ['createContact', 'updateContact'] },
-				},
-				description: 'On update, leave blank to keep the current last name',
-			},
-			{
-				displayName: 'Notes',
-				name: 'notes',
-				type: 'string',
-				typeOptions: { rows: 3 },
-				default: '',
-				displayOptions: {
-					show: { resource: ['contact'], operation: ['createContact', 'updateContact'] },
-				},
-				description: 'On update, leave blank to keep the current notes',
-			},
-			{
-				displayName: 'Allow Broadcasts',
-				name: 'isBroadcastAllowed',
-				type: 'options',
-				options: [
-					{ name: 'Yes', value: 'true' },
-					{ name: 'No', value: 'false' },
-				],
-				default: 'true',
+				displayName: 'Additional Fields',
+				name: 'additionalFields',
+				type: 'collection',
+				placeholder: 'Add Field',
+				default: {},
 				displayOptions: { show: { resource: ['contact'], operation: ['createContact'] } },
-			},
-			{
-				displayName: 'Allow Broadcasts',
-				name: 'broadcastAction',
-				type: 'options',
 				options: [
-					{ name: 'Leave Unchanged', value: 'keep' },
-					{ name: 'Yes', value: 'true' },
-					{ name: 'No', value: 'false' },
-				],
-				default: 'keep',
-				displayOptions: { show: { resource: ['contact'], operation: ['updateContact'] } },
-			},
-			{
-				displayName: 'Labels Name or ID',
-				name: 'createLabelId',
-				type: 'options',
-				typeOptions: { loadOptionsMethod: 'getLabelsOrNone' },
-				default: '',
-				displayOptions: { show: { resource: ['contact'], operation: ['createContact'] } },
-				description:
-					'Optional. Choose No Label to add none. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
-			},
-			{
-				displayName: 'Labels',
-				name: 'labelAction',
-				type: 'options',
-				options: [
-					{ name: 'Leave Unchanged', value: 'keep' },
-					{ name: 'Remove', value: 'remove' },
-					{ name: 'Replace with One', value: 'replace' },
-				],
-				default: 'keep',
-				displayOptions: { show: { resource: ['contact'], operation: ['updateContact'] } },
-				description: 'Replace sets the contact to that one label. Remove clears every label.',
-			},
-			{
-				displayName: 'Label Name or ID',
-				name: 'labelId',
-				type: 'options',
-				description:
-					'Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
-				typeOptions: { loadOptionsMethod: 'getLabels' },
-				default: '',
-				required: true,
-				displayOptions: {
-					show: { resource: ['contact'], operation: ['updateContact'], labelAction: ['replace'] },
-				},
-			},
-			{
-				displayName: 'Attributes Name or ID',
-				name: 'createAttributeId',
-				type: 'options',
-				typeOptions: { loadOptionsMethod: 'getAttributesOrNone' },
-				default: '',
-				displayOptions: { show: { resource: ['contact'], operation: ['createContact'] } },
-				description:
-					'Optional. Choose No Attribute to add none. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
-			},
-			{
-				displayName: 'Attribute Value',
-				name: 'createAttributeValue',
-				type: 'string',
-				default: '',
-				displayOptions: { show: { resource: ['contact'], operation: ['createContact'] } },
-				description: 'Used only when an attribute is selected',
-			},
-			{
-				displayName: 'Attributes',
-				name: 'attributeAction',
-				type: 'options',
-				options: [
-					{ name: 'Leave Unchanged', value: 'keep' },
-					{ name: 'Remove', value: 'remove' },
-					{ name: 'Replace with One', value: 'replace' },
-				],
-				default: 'keep',
-				displayOptions: { show: { resource: ['contact'], operation: ['updateContact'] } },
-				description:
-					'Replace sets the contact to that one attribute. Remove clears every attribute.',
-			},
-			{
-				displayName: 'Attribute Name or ID',
-				name: 'attributeId',
-				type: 'options',
-				description:
-					'Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
-				typeOptions: { loadOptionsMethod: 'getAttributes' },
-				default: '',
-				required: true,
-				displayOptions: {
-					show: {
-						resource: ['contact'],
-						operation: ['updateContact'],
-						attributeAction: ['replace'],
+					{
+						displayName: 'Allow Broadcasts',
+						name: 'isBroadcastAllowed',
+						type: 'boolean',
+						default: true,
+						description: 'Whether the contact can receive broadcasts. On by default.',
 					},
-				},
-			},
-			{
-				displayName: 'Attribute Value',
-				name: 'attributeValue',
-				type: 'string',
-				default: '',
-				displayOptions: {
-					show: {
-						resource: ['contact'],
-						operation: ['updateContact'],
-						attributeAction: ['replace'],
+					{
+						displayName: 'Attribute Name or ID',
+						name: 'attributeId',
+						type: 'options',
+						typeOptions: { loadOptionsMethod: 'getAttributes' },
+						default: '',
+						description:
+							'Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
 					},
-				},
+					{
+						displayName: 'Attribute Value',
+						name: 'attributeValue',
+						type: 'string',
+						default: '',
+						description: 'Value for the selected attribute',
+					},
+					{ displayName: 'First Name', name: 'firstName', type: 'string', default: '' },
+					{
+						displayName: 'Label Name or ID',
+						name: 'labelId',
+						type: 'options',
+						typeOptions: { loadOptionsMethod: 'getLabels' },
+						default: '',
+						description:
+							'Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
+					},
+					{ displayName: 'Last Name', name: 'lastName', type: 'string', default: '' },
+					{
+						displayName: 'Notes',
+						name: 'notes',
+						type: 'string',
+						typeOptions: { rows: 3 },
+						default: '',
+					},
+				],
 			},
 			{
-				displayName: 'Label Name or ID',
-				name: 'listLabelId',
-				type: 'options',
-				typeOptions: { loadOptionsMethod: 'getLabelFilter' },
-				default: '',
-				displayOptions: { show: { resource: ['contact'], operation: ['listContacts'] } },
-				description:
-					'Optional. Choose All Contacts to return every contact. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+				displayName: 'Update Fields',
+				name: 'updateFields',
+				type: 'collection',
+				placeholder: 'Add Field',
+				default: {},
+				displayOptions: { show: { resource: ['contact'], operation: ['updateContact'] } },
+				description: 'Only the fields you add are changed',
+				options: [
+					{
+						displayName: 'Allow Broadcasts',
+						name: 'isBroadcastAllowed',
+						type: 'boolean',
+						default: true,
+						description: 'Whether the contact can receive broadcasts',
+					},
+					{
+						displayName: 'Attribute Name or ID',
+						name: 'attributeId',
+						type: 'options',
+						typeOptions: { loadOptionsMethod: 'getAttributesOrRemove' },
+						default: '',
+						description:
+							'Sets the contact to this one attribute. Choose Remove All Attributes to clear them. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+					},
+					{
+						displayName: 'Attribute Value',
+						name: 'attributeValue',
+						type: 'string',
+						default: '',
+						description: 'Value for the selected attribute',
+					},
+					{ displayName: 'First Name', name: 'firstName', type: 'string', default: '' },
+					{
+						displayName: 'Label Name or ID',
+						name: 'labelId',
+						type: 'options',
+						typeOptions: { loadOptionsMethod: 'getLabelsOrRemove' },
+						default: '',
+						description:
+							'Sets the contact to this one label. Choose Remove All Labels to clear them. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+					},
+					{ displayName: 'Last Name', name: 'lastName', type: 'string', default: '' },
+					{
+						displayName: 'Notes',
+						name: 'notes',
+						type: 'string',
+						typeOptions: { rows: 3 },
+						default: '',
+					},
+				],
 			},
 			{
 				displayName: 'Return All',
@@ -343,26 +285,34 @@ export class GreenTick implements INodeType {
 				description: 'Whether to return all results or only up to a given limit',
 			},
 			{
-				displayName: 'Page',
-				name: 'page',
-				type: 'number',
-				typeOptions: { minValue: 0 },
-				default: 0,
-				displayOptions: {
-					show: { resource: ['contact'], operation: ['listContacts'], returnAll: [false] },
-				},
-				description: 'Page 0 is the first page',
-			},
-			{
 				displayName: 'Limit',
 				name: 'limit',
 				type: 'number',
-				typeOptions: { minValue: 1, maxValue: 2000 },
+				typeOptions: { minValue: 1 },
 				default: 50,
 				displayOptions: {
 					show: { resource: ['contact'], operation: ['listContacts'], returnAll: [false] },
 				},
 				description: 'Max number of results to return',
+			},
+			{
+				displayName: 'Filters',
+				name: 'filters',
+				type: 'collection',
+				placeholder: 'Add Filter',
+				default: {},
+				displayOptions: { show: { resource: ['contact'], operation: ['listContacts'] } },
+				options: [
+					{
+						displayName: 'Label Name or ID',
+						name: 'labelId',
+						type: 'options',
+						typeOptions: { loadOptionsMethod: 'getLabels' },
+						default: '',
+						description:
+							'Return only contacts with this label. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+					},
+				],
 			},
 			{
 				displayName: 'Label Name',
@@ -441,17 +391,13 @@ export class GreenTick implements INodeType {
 			async getAttributes(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
 				return idNameOptions(await greentickRequest(this, 'GET', '/attributes'));
 			},
-			async getLabelFilter(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+			async getLabelsOrRemove(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
 				const labels = idNameOptions(await greentickRequest(this, 'GET', '/labels'));
-				return [{ name: 'All Contacts', value: '' }, ...labels];
+				return [{ name: 'Remove All Labels', value: REMOVE_ALL }, ...labels];
 			},
-			async getLabelsOrNone(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
-				const labels = idNameOptions(await greentickRequest(this, 'GET', '/labels'));
-				return [{ name: 'No Label', value: '' }, ...labels];
-			},
-			async getAttributesOrNone(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+			async getAttributesOrRemove(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
 				const attributes = idNameOptions(await greentickRequest(this, 'GET', '/attributes'));
-				return [{ name: 'No Attribute', value: '' }, ...attributes];
+				return [{ name: 'Remove All Attributes', value: REMOVE_ALL }, ...attributes];
 			},
 		},
 		resourceMapping: {

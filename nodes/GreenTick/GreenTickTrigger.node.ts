@@ -33,7 +33,7 @@ export class GreenTickTrigger implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'GreenTick Trigger',
 		name: 'greenTickTrigger',
-		icon: 'file:../../icons/greentick.svg',
+		icon: { light: 'file:../../icons/greentick.svg', dark: 'file:../../icons/greentick.dark.svg' },
 		group: ['trigger'],
 		version: 1,
 		subtitle: '={{$parameter["events"].join(", ")}}',
@@ -63,39 +63,48 @@ export class GreenTickTrigger implements INodeType {
 				description: 'The workflow runs when any selected event arrives',
 			},
 			{
-				displayName: 'Message Types',
-				name: 'messageTypes',
-				type: 'multiOptions',
+				displayName: 'Options',
+				name: 'options',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
 				options: [
-					{ name: 'Audio / Voice Note', value: 'audio' },
-					{ name: 'Button or List Reply', value: 'interactive' },
-					{ name: 'Catalog Order', value: 'order' },
-					{ name: 'Contact Card', value: 'contacts' },
-					{ name: 'Document', value: 'document' },
-					{ name: 'Image', value: 'image' },
-					{ name: 'Location', value: 'location' },
-					{ name: 'Reaction', value: 'reaction' },
-					{ name: 'Sticker', value: 'sticker' },
-					{ name: 'System Notice', value: 'system' },
-					{ name: 'Template', value: 'template' },
-					{ name: 'Template Quick Reply', value: 'button' },
-					{ name: 'Text', value: 'text' },
-					{ name: 'Unknown', value: 'unknown' },
-					{ name: 'Unsupported', value: 'unsupported' },
-					{ name: 'Video', value: 'video' },
+					{
+						displayName: 'Message Types',
+						name: 'messageTypes',
+						type: 'multiOptions',
+						options: [
+							{ name: 'Audio / Voice Note', value: 'audio' },
+							{ name: 'Button or List Reply', value: 'interactive' },
+							{ name: 'Catalog Order', value: 'order' },
+							{ name: 'Contact Card', value: 'contacts' },
+							{ name: 'Document', value: 'document' },
+							{ name: 'Image', value: 'image' },
+							{ name: 'Location', value: 'location' },
+							{ name: 'Reaction', value: 'reaction' },
+							{ name: 'Sticker', value: 'sticker' },
+							{ name: 'System Notice', value: 'system' },
+							{ name: 'Template', value: 'template' },
+							{ name: 'Template Quick Reply', value: 'button' },
+							{ name: 'Text', value: 'text' },
+							{ name: 'Unknown', value: 'unknown' },
+							{ name: 'Unsupported', value: 'unsupported' },
+							{ name: 'Video', value: 'video' },
+						],
+						default: [],
+						description:
+							'Optional. Leave empty to receive every type. For delivered, read, and failed events this is the type of the message you sent.',
+					},
+					{
+						displayName: 'WhatsApp Number Name or ID',
+						name: 'phoneNumberId',
+						type: 'options',
+						typeOptions: { loadOptionsMethod: 'getPhoneNumberIds' },
+						default: '',
+						description:
+							'Optional. Leave empty to receive events for every WhatsApp number on this API key. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+					},
 				],
-				default: [],
-				description:
-					'Optional. Leave empty to receive every type. For delivered, read, and failed events this is the type of the message you sent.',
-			},
-			{
-				displayName: 'WhatsApp Number Name or ID',
-				name: 'phoneNumberId',
-				type: 'options',
-				typeOptions: { loadOptionsMethod: 'getPhoneNumberIds' },
-				default: '',
-				description:
-					'Optional. Leave empty to receive events for every WhatsApp number on this API key. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
 			},
 		],
 	};
@@ -160,10 +169,14 @@ export class GreenTickTrigger implements INodeType {
 
 	async webhook(this: IWebhookFunctions): Promise<IWebhookResponseData> {
 		const body = this.getBodyData();
+		const options = this.getNodeParameter('options', {}) as {
+			messageTypes?: string[];
+			phoneNumberId?: string;
+		};
 		const matches = eventMatches(body, {
 			events: this.getNodeParameter('events', []) as string[],
-			messageTypes: this.getNodeParameter('messageTypes', []) as string[],
-			phoneNumberId: this.getNodeParameter('phoneNumberId', '') as string,
+			messageTypes: options.messageTypes ?? [],
+			phoneNumberId: options.phoneNumberId ?? '',
 		});
 		// Without workflowData, n8n acknowledges the event and does not start the workflow.
 		if (!matches) return {};

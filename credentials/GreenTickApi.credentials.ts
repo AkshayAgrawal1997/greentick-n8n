@@ -11,7 +11,7 @@ export class GreenTickApi implements ICredentialType {
 
 	displayName = 'GreenTick API';
 
-	icon: Icon = 'file:../icons/greentick.svg';
+	icon: Icon = { light: 'file:../icons/greentick.svg', dark: 'file:../icons/greentick.dark.svg' };
 
 	documentationUrl = 'https://docs.greentick.ai/developers/authentication';
 

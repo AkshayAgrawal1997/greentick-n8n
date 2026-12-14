@@ -37,7 +37,7 @@ export function templateHint(template: IDataObject): string {
 }
 
 function mapperField(id: string, displayName: string): ResourceMapperField {
-	return { id, displayName, required: false, defaultMatch: false, display: true, type: 'string' };
+	return { id, displayName, required: true, defaultMatch: false, display: true, type: 'string' };
 }
 
 export function templateFieldList(template: IDataObject): ResourceMapperField[] {

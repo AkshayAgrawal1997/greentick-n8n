@@ -43,11 +43,11 @@ More detail: [GreenTick API authentication](https://docs.greentick.ai/developers
 
 **Send a template** sends one approved WhatsApp template. It loads your WhatsApp numbers and the approved templates that use named variables. After you pick a template, open **Template Fields** and choose **Add all fields** to list that template's `{{variables}}`. A header URL, button link, or copy code appears only when the template needs it. A template with no variables has no fields.
 
-**Create a contact** adds a contact with an optional label and attribute. Choose **No Label** or **No Attribute** to add none.
+**Create a contact** needs the phone number with country code. Under **Additional Fields** you can add a first and last name, notes, a label, an attribute and its value, and whether broadcasts are allowed (on by default).
 
-**Update a contact** asks for the phone number with country code, finds that contact, and sends only the fields you fill in. Blank name and notes stay unchanged. Labels and attributes can be left as they are, removed, or replaced with one choice.
+**Update a contact** asks for the phone number with country code, finds that contact, and changes only the fields you add under **Update Fields**. Choosing a label or attribute sets the contact to that one. Choose **Remove All Labels** or **Remove All Attributes** to clear them.
 
-**List contacts** returns every contact by default (**Return All**). It fetches 1000 per request until it reaches the total. Turn **Return All** off to get one page: **Limit** is 50 by default and can be up to 2000. Page `0` is the first page. The label filter is optional; choose **All Contacts** to clear it.
+**List contacts** returns every contact by default (**Return All**). It fetches 1000 per request until it reaches the total. Turn **Return All** off to get up to **Limit** contacts (50 by default). To list one label's contacts, add it under **Filters**.
 
 Results show names, phone numbers, labels, attributes, and a success status. Internal ids are left out.
 
@@ -64,7 +64,7 @@ Events:
 - Message failed (`message.failed`)
 - Catalog order received (`order.received`)
 
-Select one or more events. **Message Types** and **WhatsApp Number** are optional filters. Events that don't match are acknowledged and don't start the workflow.
+Select one or more events. Under **Options**, **Message Types** and **WhatsApp Number** are optional filters. Events that don't match are acknowledged and don't start the workflow.
 
 Each item includes the event, message type, customer phone, text, live chat link, order items, button or list reply, and status. Image, video, and document events put a live chat link in `text`, because the file itself isn't in the webhook.
 
@@ -80,13 +80,13 @@ More detail: [GreenTick webhooks](https://docs.greentick.ai/developers/webhooks)
 **Welcome new leads on WhatsApp**
 
 1. A trigger for your lead source, for example **Typeform Trigger** or **Webhook**.
-2. **GreenTick → Contact → Create**: phone number with country code, first name, and a label such as `lead`.
+2. **GreenTick → Contact → Create**: phone number with country code, then the first name and a label such as `lead` under **Additional Fields**.
 3. **GreenTick → Message → Send a template**: pick an approved welcome template and map its variables.
 
 **Export a labelled audience**
 
 1. **Manual Trigger** or **Schedule Trigger**.
-2. **GreenTick → Contact → List**: choose a label, keep **Return All** on.
+2. **GreenTick → Contact → List**: add a label under **Filters**, keep **Return All** on.
 3. **Google Sheets** or **Convert to File** to save the list.
 
 Tip: to test an action on its own, start the workflow with **Manual Trigger**. When an action follows **GreenTick Trigger**, running the workflow waits for a real WhatsApp event first.

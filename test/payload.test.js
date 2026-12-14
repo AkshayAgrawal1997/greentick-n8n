@@ -234,3 +234,49 @@ test("the trigger starts a workflow only for matching events", async () => {
   assert.deepEqual(await run(["message.read"]), {});
   assert.equal((await run(["message.received"])).workflowData[0][0].json.text, "Hello");
 });
+
+test("reads contact fields from the Additional Fields and Update Fields collections", () => {
+  const { readParams, REMOVE_ALL } = require("../dist/nodes/GreenTick/shared/params");
+  const read = (operation, params) =>
+    readParams({ getNodeParameter: (name, _i, fallback) => params[name] ?? fallback }, operation, 0);
+
+  const created = operationRequest(
+    "createContact",
+    read("createContact", {
+      phoneNumber: "919876543210",
+      additionalFields: { firstName: "Ada", labelId: "lab_1", attributeId: "attr_1", attributeValue: "Pune" },
+    }),
+  ).body;
+  assert.deepEqual(created, {
+    phoneNumber: "919876543210",
+    firstName: "Ada",
+    isBroadcastAllowed: true,
+    labels: ["lab_1"],
+    attributes: [{ id: "attr_1", value: "Pune" }],
+  });
+
+  const updated = contactFields(
+    read("updateContact", {
+      phoneNumber: "919876543210",
+      updateFields: { lastName: "Lovelace", isBroadcastAllowed: false, labelId: REMOVE_ALL },
+    }),
+    { includePhone: false },
+  );
+  assert.deepEqual(updated, { lastName: "Lovelace", isBroadcastAllowed: false, labels: ["__none__"] });
+  assert.deepEqual(contactFields(read("updateContact", { phoneNumber: "91" }), { includePhone: false }), {});
+});
+
+test("list contacts stops at the limit", async () => {
+  const contacts = Array.from({ length: 2345 }, (_, i) => ({ id: String(i) }));
+  const calls = [];
+  const context = contextWith(({ qs }) => {
+    calls.push([qs.page, qs.limit]);
+    const start = qs.page * qs.limit;
+    return { statusCode: 200, body: { success: true, data: contacts.slice(start, start + qs.limit), total: 2345 } };
+  });
+  assert.equal((await listAllContacts(context, {}, 50)).data.length, 50);
+  assert.deepEqual(calls, [[0, 50]]);
+  calls.length = 0;
+  assert.equal((await listAllContacts(context, {}, 1500)).data.length, 1500);
+  assert.deepEqual(calls, [[0, 1000], [1, 1000]]);
+});
